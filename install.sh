@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Elevedia Code installer
-#   curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Theo-Elevedia/elevedia-code/main/install.sh | bash
 #   curl -fsSL ... | bash -s -- --version 0.1.0
 #   ./install.sh --binary /path/to/elevedia
 #
@@ -13,7 +13,7 @@ set -euo pipefail
 #   ELEVEDIA_NO_MODIFY_PATH  Set to 1 to skip shell rc edits
 
 APP=elevedia
-REPO="${ELEVEDIA_REPO:-elevedia/elevedia-code}"
+REPO="${ELEVEDIA_REPO:-Theo-Elevedia/elevedia-code}"
 INSTALL_DIR="${ELEVEDIA_INSTALL_DIR:-$HOME/.elevedia/bin}"
 
 MUTED='\033[0;2m'

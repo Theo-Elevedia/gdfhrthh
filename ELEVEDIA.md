@@ -52,3 +52,12 @@ Les conflits attendus sont concentrés dans : `packages/util/src/global.ts`,
 ## Licence
 
 MIT, comme l'œuvre d'origine. Le fichier `LICENSE` upstream est conservé.
+
+## Installation
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Theo-Elevedia/elevedia-code/main/install.sh | bash
+```
+
+Binaire installé dans `~/.elevedia/bin/elevedia`. Version précise :
+`curl -fsSL ... | bash -s -- --version 0.1.0`.
