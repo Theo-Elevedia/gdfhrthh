@@ -7,6 +7,7 @@ import {
 } from "@opencode/theme/tui"
 import { resolveThemeColors } from "./resolve"
 import { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
+import elevediaTheme from "./assets/v2/elevedia.json" with { type: "json" }
 import opencodeClassic from "./assets/v2/opencode-classic.json" with { type: "json" }
 import opencode from "./assets/v2/opencode.json" with { type: "json" }
 
@@ -22,10 +23,17 @@ type BothModes = ThemeDocument & {
   readonly light: ModeDefinition
   readonly dark: ModeDefinition
 }
+let elevediaThemeCache: BothModes | undefined
 let opencodeTheme: BothModes | undefined
 let opencodeClassicTheme: BothModes | undefined
 
-/** The default "opencode" theme. */
+/** The default Elevedia theme. */
+export function getElevediaTheme() {
+  elevediaThemeCache ??= parseThemeDocument(elevediaTheme, "elevedia") as BothModes
+  return elevediaThemeCache
+}
+
+/** The upstream "opencode" theme, kept for compatibility. */
 export function getOpenCodeTheme() {
   opencodeTheme ??= parseThemeDocument(opencode, "opencode") as BothModes
   return opencodeTheme
@@ -41,13 +49,14 @@ function listThemes(): Record<string, ThemeDocumentSource> {
   // Priority: defaults < custom files < generated system.
   const themes: Record<string, ThemeDocumentSource> = {
     ...DEFAULT_THEMES,
+    elevedia: getElevediaTheme(),
     opencode: getOpenCodeTheme(),
     "opencode-classic": getOpenCodeClassicTheme(),
     ...customThemes,
   }
   return {
     ...themes,
-    system: systemTheme ?? themes.system ?? themes.opencode,
+    system: systemTheme ?? themes.system ?? themes.elevedia,
   }
 }
 

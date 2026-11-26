@@ -56,14 +56,11 @@ export function Logo() {
           {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
         </For>
       ) : dimensions().width < 44 ? (
-        <>
-          <For each={logo.left.slice(1)}>
-            {(line) => <box flexDirection="row">{renderLine(line, theme.text.muted, false)}</box>}
-          </For>
-          <For each={logo.right}>
-            {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
-          </For>
-        </>
+        <box flexDirection="row">
+          <text fg={theme.text.base} attributes={TextAttributes.BOLD} selectable={false}>
+            Elevedia
+          </text>
+        </box>
       ) : (
         <For each={logo.left}>
           {(line, index) => (

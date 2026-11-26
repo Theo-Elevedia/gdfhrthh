@@ -1,15 +1,18 @@
 import path from "node:path"
 import { stat } from "node:fs/promises"
 
+const projectDirectories = (directory: string) => [
+  path.join(directory, ".elevedia"),
+  path.join(directory, ".opencode"),
+]
+
 export function configDirectories(config: string, cwd: string) {
-  return [...new Set([config, ...ancestors(cwd).map((directory) => path.join(directory, ".opencode"))])]
+  return [...new Set([config, ...ancestors(cwd).flatMap(projectDirectories)])]
 }
 
 export function projectConfigDirectories(project: string, cwd: string) {
   const directories = ancestors(cwd)
-  return directories
-    .slice(directories.indexOf(path.resolve(project)))
-    .map((directory) => path.join(directory, ".opencode"))
+  return directories.slice(directories.indexOf(path.resolve(project))).flatMap(projectDirectories)
 }
 
 export async function localProjectDirectory(cwd: string) {

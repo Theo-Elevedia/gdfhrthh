@@ -1,0 +1,72 @@
+name: elevedia-release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build (without the v prefix). Defaults to the CLI package version."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Resolve version
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+          if [ -z "$VERSION" ] && [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if [ -z "$VERSION" ]; then
+            echo "No version given and no tag pushed." >&2
+            exit 1
+          fi
+          echo "OPENCODE_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "OPENCODE_CHANNEL=latest" >> "$GITHUB_ENV"
+          echo "Building Elevedia $VERSION"
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build every CLI target
+        working-directory: packages/cli
+        run: bun run build
+
+      - name: Package archives
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          for dir in packages/cli/dist/cli-*; do
+            [ -d "$dir" ] || continue
+            name="$(basename "$dir")"
+            os_arch="${name#cli-}"
+            exe="elevedia"
+            [ -f "$dir/bin/elevedia.exe" ] && exe="elevedia.exe"
+            tar -czf "release/elevedia-${os_arch}.tar.gz" -C "$dir/bin" "$exe"
+          done
+          cd release
+          shasum -a 256 *.tar.gz > checksums.txt
+          cat checksums.txt
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version || '0.0.0-dev') }}
+          name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version || '0.0.0-dev') }}
+          draft: ${{ github.event_name == 'workflow_dispatch' }}
+          files: |
+            release/*.tar.gz
+            release/checksums.txt
