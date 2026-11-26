@@ -131,7 +131,11 @@ curl -fsSL "$base/$asset" -o "$tmp_dir/$asset" || fail "Could not download $base
 if curl -fsSL "$base/checksums.txt" -o "$tmp_dir/checksums.txt" 2>/dev/null; then
   expected=$(grep " $asset\$" "$tmp_dir/checksums.txt" | awk '{print $1}' | head -1)
   if [[ -n "$expected" ]]; then
-    actual=$(shasum -a 256 "$tmp_dir/$asset" | awk '{print $1}')
+    if command -v sha256sum >/dev/null 2>&1; then
+      actual=$(sha256sum "$tmp_dir/$asset" | awk '{print $1}')
+    else
+      actual=$(shasum -a 256 "$tmp_dir/$asset" | awk '{print $1}')
+    fi
     [[ "$actual" == "$expected" ]] || fail "Checksum mismatch for $asset"
     info "Checksum verified"
   fi
